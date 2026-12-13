@@ -12,8 +12,10 @@ Needs Visual Studio with the C++ workload (its bundled vcpkg is used) and a DAOL
 2. Run `build.cmd`. The DLL is written to `build\release\daolib\plugins\DAOCustomization\`.
 
 `tools/gen_ui.py` regenerates `src/EspejoUi.h`, the ActionScript 2 bytecode appended to `inventory.gfx`.
-The comments in `src/Main.cpp` are in Spanish. Game addresses are for the GOG executable 1.05; the plugin
-checks the bytes of every function it calls at start-up and turns itself off if any differ.
+The comments in `src/Main.cpp` are in Spanish. Game addresses are written as in the GOG executable 1.05;
+at start-up the plugin looks each function up by its ID in DAOLib's address library, so it runs on the GOG,
+Steam and EA app executables, and turns itself off if one is missing. If a function's bytes differ from the
+unmodified game (another mod hooked it), it only writes a warning, since it calls those functions and never hooks them.
 
 ## License
 

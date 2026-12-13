@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(DAOCustomization VERSION 1.0.0 LANGUAGES CXX)
+project(DAOCustomization VERSION 1.0.1 LANGUAGES CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "DAOCustomization must be built for 32-bit x86. Configure with a preset (release or debug).")
