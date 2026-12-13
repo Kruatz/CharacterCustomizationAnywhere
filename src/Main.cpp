@@ -67,26 +67,29 @@ constexpr std::uintptr_t kPaperdoll_CameraPreset = 0x007B38A0; // void __thiscal
 constexpr std::uintptr_t kObject_SceneNode = 0x006958D0;     // void* __thiscall(obj): nodo del modelo (+8)
 constexpr std::uintptr_t kResourceHandle_Assign = 0x004F4710; // ResourceHandle::operator=(const ResourceHandle*)
 
+// Cada función con su ID de la biblioteca de direcciones de DAOLib (extern/DAOAddressLibrary,
+// data/addresses.csv), el mismo en GOG, Steam y EA: en la tienda que esté corriendo se busca su dirección.
 struct Expected
 {
-    std::uintptr_t va;
-    std::array<std::uint8_t, 8> bytes;
+    std::uintptr_t va;                  // en el exe de GOG (como la leí en Ghidra)
+    std::array<std::uint8_t, 8> bytes;  // sus primeros bytes en GOG
+    std::uint32_t id;                   // su ID en la biblioteca
 };
 constexpr std::array<Expected, 14> kExpected = {{
-    {0x0080ADA0, {0x6A, 0xFF, 0x68, 0xBC, 0xEA, 0xAB, 0x00, 0x64}},
-    {0x00A5CB20, {0x8B, 0x49, 0x18, 0x32, 0xC0, 0x85, 0xC9, 0x74}},
-    {kObject_SceneNode, {0x8B, 0x41, 0x70, 0x8B, 0x50, 0x60, 0x83, 0xC1}},
-    {kResourceHandle_Assign, {0x56, 0x8B, 0xF1, 0x8B, 0x06, 0x57, 0x8B, 0x7C}},
-    {kPaperdoll_ShowHeadGear, {0x57, 0x83, 0xC1, 0x5C, 0xE8, 0xE7, 0x0E, 0xC5}},
-    {kPaperdoll_CameraPreset, {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF0, 0x6A, 0xFF}},
-    {kPaperdoll_Refresh, {0x6A, 0xFF, 0x68, 0xEB, 0x85, 0xAB, 0x00, 0x64}},
-    {kPaperdoll_SetPreset, {0xD9, 0x44, 0x24, 0x04, 0x6A, 0x01, 0x6A, 0x01}},
-    {kPaperdoll_SetHair, {0x6A, 0xFF, 0x68, 0x30, 0xDE, 0xAB, 0x00, 0x64}},
-    {kPaperdoll_SetHairCol, {0x83, 0xEC, 0x08, 0xD9, 0x44, 0x24, 0x0C, 0x53}},
-    {kPaperdoll_Commit, {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF0, 0x6A, 0xFF}},
-    {kGuiSystem_Scene, {0x8D, 0x44, 0x24, 0x04, 0x50, 0x83, 0xC1, 0x58}},
-    {kMorphConfig, {0x6A, 0xFF, 0x68, 0xA6, 0xDC, 0xAB, 0x00, 0x64}},
-    {kPaperdoll_RaceGender, {0x8B, 0x41, 0x58, 0x50, 0xE8, 0xA7, 0xFF, 0xFF}},
+    {0x0080ADA0, {0x6A, 0xFF, 0x68, 0xBC, 0xEA, 0xAB, 0x00, 0x64}, 21778},
+    {0x00A5CB20, {0x8B, 0x49, 0x18, 0x32, 0xC0, 0x85, 0xC9, 0x74}, 33440},
+    {kObject_SceneNode, {0x8B, 0x41, 0x70, 0x8B, 0x50, 0x60, 0x83, 0xC1}, 14098},
+    {kResourceHandle_Assign, {0x56, 0x8B, 0xF1, 0x8B, 0x06, 0x57, 0x8B, 0x7C}, 5817},
+    {kPaperdoll_ShowHeadGear, {0x57, 0x83, 0xC1, 0x5C, 0xE8, 0xE7, 0x0E, 0xC5}, 20078},
+    {kPaperdoll_CameraPreset, {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF0, 0x6A, 0xFF}, 20096},
+    {kPaperdoll_Refresh, {0x6A, 0xFF, 0x68, 0xEB, 0x85, 0xAB, 0x00, 0x64}, 20210},
+    {kPaperdoll_SetPreset, {0xD9, 0x44, 0x24, 0x04, 0x6A, 0x01, 0x6A, 0x01}, 21777},
+    {kPaperdoll_SetHair, {0x6A, 0xFF, 0x68, 0x30, 0xDE, 0xAB, 0x00, 0x64}, 21755},
+    {kPaperdoll_SetHairCol, {0x83, 0xEC, 0x08, 0xD9, 0x44, 0x24, 0x0C, 0x53}, 21757},
+    {kPaperdoll_Commit, {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF0, 0x6A, 0xFF}, 21710},
+    {kGuiSystem_Scene, {0x8D, 0x44, 0x24, 0x04, 0x50, 0x83, 0xC1, 0x58}, 6962},
+    {kMorphConfig, {0x6A, 0xFF, 0x68, 0xA6, 0xDC, 0xAB, 0x00, 0x64}, 21749},
+    {kPaperdoll_RaceGender, {0x8B, 0x41, 0x58, 0x50, 0xE8, 0xA7, 0xFF, 0xFF}, 21605},
 }};
 
 // campos de GUIPaperdoll
@@ -112,24 +115,56 @@ template <class T> T At(const void *p, std::size_t off)
     return v;
 }
 
+// Dirección real de cada función en la tienda que corre, rellenada por CheckAddresses
+std::array<std::pair<std::uintptr_t, std::uintptr_t>, 14> g_resolved{};
+
 std::uintptr_t Va(std::uintptr_t preferred)
 {
+    for (const auto &[gog, real] : g_resolved)
+        if (gog == preferred && real != 0)
+            return real;
     return dao::core::Relocate(preferred, dao::Module::Base());
 }
 
 bool CheckAddresses()
 {
+    std::size_t i = 0;
     for (const auto &e : kExpected)
     {
-        const auto *p = reinterpret_cast<const std::uint8_t *>(Va(e.va));
-        if (std::memcmp(p, e.bytes.data(), e.bytes.size()) != 0)
+        const auto id = static_cast<dao::AddressId>(e.id);
+        const std::uintptr_t real = dao::Module::Address(id);
+        const auto entry = dao::Module::Find(id);
+        if (real == 0 || !entry || dao::Module::Preferred(id) != e.va)
         {
-            spdlog::error("[Customization] los bytes de {:#x} no son los esperados: ejecutable distinto o "
-                          "función ya enganchada. El plugin queda desactivado.",
-                          e.va);
+            spdlog::error("[Customization] la función {:#x} (ID {}) no está en la biblioteca para esta versión "
+                          "del juego. El plugin queda desactivado.", e.va, e.id);
             return false;
         }
+        if (entry->changed)
+        {
+            spdlog::error("[Customization] la función {:#x} (ID {}) tiene otro código en esta versión del juego. "
+                          "El plugin queda desactivado.", e.va, e.id);
+            return false;
+        }
+        // Donde la función está en el mismo sitio que en GOG (GOG y Steam), se comparan también sus bytes.
+        // El plugin no engancha ninguna de estas funciones, solo las llama: si otro mod las ha enganchado,
+        // la llamada pasa por su gancho y sigue funcionando. Así que distintos solo es un aviso en el log,
+        // con lo encontrado (un E9 al principio es el salto de un gancho), no un motivo para desactivarse.
+        // (1.0.0 se desactivaba: un usuario de Steam lo vio en 0x80ada0, 2026-12-13.)
+        // En EA la función está en otro sitio y sus bytes llevan otras direcciones: no se comparan.
+        if (real == dao::core::Relocate(e.va, dao::Module::Base()) &&
+            std::memcmp(reinterpret_cast<const void *>(real), e.bytes.data(), e.bytes.size()) != 0)
+        {
+            const auto *found = reinterpret_cast<const std::uint8_t *>(real);
+            spdlog::warn("[Customization] the bytes at {:#x} (ID {}) differ from the unmodified game: "
+                         "{:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x}. Another mod may have hooked it; "
+                         "the plugin only calls it, so it carries on.",
+                         e.va, e.id, found[0], found[1], found[2], found[3], found[4], found[5], found[6], found[7]);
+        }
+        g_resolved[i++] = {e.va, real};
     }
+    if (const auto build = dao::Module::Build())
+        spdlog::info("[Customization] {} funciones localizadas en esta versión del juego", i);
     return true;
 }
 
